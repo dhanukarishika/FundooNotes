@@ -10,4 +10,11 @@ public interface NoteService {
     List<NoteResponseDto> getAll(Long userId);
     NoteResponseDto update(Long userId, Long noteId, NoteRequestDto request);
     void delete(Long userId, Long noteId);
+    void deletePermanently(Long userId, Long noteId);
+    NoteResponseDto pin(Long userId, Long noteId, boolean pinned);
+    NoteResponseDto archive(Long userId, Long noteId, boolean archived);
+    NoteResponseDto trash(Long userId, Long noteId);
+    NoteResponseDto restore(Long userId, Long noteId);
+    List<NoteResponseDto> getArchived(Long userId);
+    List<NoteResponseDto> getTrash(Long userId);
 }

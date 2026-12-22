@@ -111,12 +111,12 @@ class NoteControllerIntegrationTest {
     }
 
     @Test
-    void ownerCanDeleteNote() throws Exception {
+    void ownerCanMoveNoteToTrash() throws Exception {
         Note note = addNote(ownerId, "Remove");
         mvc.perform(delete("/api/notes/" + note.getId())
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isNoContent());
-        assertTrue(notes.findById(note.getId()).isEmpty());
+        assertTrue(notes.findById(note.getId()).orElseThrow().isTrashed());
     }
 
     @Test

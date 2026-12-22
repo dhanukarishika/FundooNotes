@@ -55,6 +55,12 @@ public class GlobalExceptionHandler {
                 error(ex.getMessage(), HttpStatus.CONFLICT, Map.of()));
     }
 
+    @ExceptionHandler(InvalidNoteStateException.class)
+    public ResponseEntity<ErrorResponseDto> invalidNoteState(InvalidNoteStateException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                error(ex.getMessage(), HttpStatus.CONFLICT, Map.of()));
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponseDto> databaseConflict(DataIntegrityViolationException ex) {
         logger.warn("Database integrity constraint violated");

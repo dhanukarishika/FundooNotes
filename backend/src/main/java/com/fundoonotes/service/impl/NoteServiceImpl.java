@@ -5,6 +5,7 @@ import com.fundoonotes.dto.response.NoteResponseDto;
 import com.fundoonotes.entity.Note;
 import com.fundoonotes.entity.User;
 import com.fundoonotes.exception.ResourceNotFoundException;
+import com.fundoonotes.exception.InvalidNoteStateException;
 import com.fundoonotes.repository.NoteRepository;
 import com.fundoonotes.repository.UserRepository;
 import com.fundoonotes.service.NoteService;
@@ -43,7 +44,7 @@ public class NoteServiceImpl implements NoteService {
     @Override
     @Transactional(readOnly = true)
     public List<NoteResponseDto> getAll(Long userId) {
-        return notes.findByUserId(userId).stream().map(this::toResponse).toList();
+        return notes.findByUserIdAndArchivedFalseAndTrashedFalse(userId).stream().map(this::toResponse).toList();
     }
 
     @Override
@@ -59,7 +60,81 @@ public class NoteServiceImpl implements NoteService {
     @Transactional
     public void delete(Long userId, Long noteId) {
         Note note = findOwnedNote(userId, noteId);
+        note.setTrashed(true);
+        note.setPinned(false);
+        notes.saveAndFlush(note);
+    }
+
+    @Override
+    @Transactional
+    public void deletePermanently(Long userId, Long noteId) {
+        Note note = findOwnedNote(userId, noteId);
+        if (!note.isTrashed()) {
+            throw new InvalidNoteStateException("Move note to trash before permanent deletion");
+        }
         notes.delete(note);
+    }
+
+    @Override
+    @Transactional
+    public NoteResponseDto pin(Long userId, Long noteId, boolean pinned) {
+        Note note = findOwnedNote(userId, noteId);
+        ensureNotTrashed(note);
+        if (pinned && note.isArchived()) {
+            note.setArchived(false);
+        }
+        note.setPinned(pinned);
+        return toResponse(notes.saveAndFlush(note));
+    }
+
+    @Override
+    @Transactional
+    public NoteResponseDto archive(Long userId, Long noteId, boolean archived) {
+        Note note = findOwnedNote(userId, noteId);
+        ensureNotTrashed(note);
+        note.setArchived(archived);
+        if (archived) note.setPinned(false);
+        return toResponse(notes.saveAndFlush(note));
+    }
+
+    @Override
+    @Transactional
+    public NoteResponseDto trash(Long userId, Long noteId) {
+        Note note = findOwnedNote(userId, noteId);
+        note.setTrashed(true);
+        note.setPinned(false);
+        return toResponse(notes.saveAndFlush(note));
+    }
+
+    @Override
+    @Transactional
+    public NoteResponseDto restore(Long userId, Long noteId) {
+        Note note = findOwnedNote(userId, noteId);
+        if (!note.isTrashed()) {
+            throw new InvalidNoteStateException("Only trashed notes can be restored");
+        }
+        note.setTrashed(false);
+        return toResponse(notes.saveAndFlush(note));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NoteResponseDto> getArchived(Long userId) {
+        return notes.findByUserIdAndArchivedTrueAndTrashedFalse(userId).stream()
+                .map(this::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NoteResponseDto> getTrash(Long userId) {
+        return notes.findByUserIdAndTrashedTrue(userId).stream()
+                .map(this::toResponse).toList();
+    }
+
+    private void ensureNotTrashed(Note note) {
+        if (note.isTrashed()) {
+            throw new InvalidNoteStateException("Cannot modify a trashed note before restoring it");
+        }
     }
 
     private Note findOwnedNote(Long userId, Long noteId) {

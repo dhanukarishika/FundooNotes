@@ -11,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -53,10 +54,57 @@ public class NoteController {
         return notes.update(userId, id, request);
     }
 
-    // UC9 uses permanent deletion; UC10 will introduce reversible trash.
+    // DELETE now moves a note to trash. Permanent deletion is a separate endpoint.
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
         notes.delete(userId, id);
         return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}/permanent")
+    public ResponseEntity<Void> permanentlyDelete(
+            @AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        notes.deletePermanently(userId, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/pin")
+    public NoteResponseDto pin(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return notes.pin(userId, id, true);
+    }
+
+    @PatchMapping("/{id}/unpin")
+    public NoteResponseDto unpin(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return notes.pin(userId, id, false);
+    }
+
+    @PatchMapping("/{id}/archive")
+    public NoteResponseDto archive(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return notes.archive(userId, id, true);
+    }
+
+    @PatchMapping("/{id}/unarchive")
+    public NoteResponseDto unarchive(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return notes.archive(userId, id, false);
+    }
+
+    @PatchMapping("/{id}/trash")
+    public NoteResponseDto moveToTrash(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return notes.trash(userId, id);
+    }
+
+    @PatchMapping("/{id}/restore")
+    public NoteResponseDto restore(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return notes.restore(userId, id);
+    }
+
+    @GetMapping("/archived")
+    public List<NoteResponseDto> archived(@AuthenticationPrincipal Long userId) {
+        return notes.getArchived(userId);
+    }
+
+    @GetMapping("/trash")
+    public List<NoteResponseDto> trash(@AuthenticationPrincipal Long userId) {
+        return notes.getTrash(userId);
     }
 }
