@@ -1,6 +1,7 @@
 package com.fundoonotes.repository;
 
 import com.fundoonotes.entity.Note;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,6 +14,9 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
 
     // Always filter by owner; note IDs are not authorization on their own.
     Optional<Note> findByIdAndUserId(Long noteId, Long userId);
+
+    List<Note> findByUserIdAndTrashedFalseAndReminderAtAfterOrderByReminderAtAsc(
+            Long userId, Instant now);
 
     List<Note> findByUserId(Long userId);
 

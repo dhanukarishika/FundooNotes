@@ -1,6 +1,8 @@
 package com.fundoonotes.controller;
 
 import com.fundoonotes.dto.request.NoteRequestDto;
+import com.fundoonotes.dto.request.NoteReminderRequestDto;
+import com.fundoonotes.dto.response.NoteReminderResponseDto;
 import com.fundoonotes.dto.response.NoteResponseDto;
 import com.fundoonotes.service.NoteService;
 import jakarta.validation.Valid;
@@ -48,6 +50,24 @@ public class NoteController {
     public List<NoteResponseDto> search(@AuthenticationPrincipal Long userId,
             @RequestParam(name = "q") String query) {
         return notes.search(userId, query);
+    }
+
+    @GetMapping("/reminders")
+    public List<NoteReminderResponseDto> reminders(@AuthenticationPrincipal Long userId) {
+        return notes.upcomingReminders(userId);
+    }
+
+    @PutMapping("/{id}/reminder")
+    public NoteReminderResponseDto setReminder(@AuthenticationPrincipal Long userId,
+            @PathVariable Long id, @Valid @RequestBody NoteReminderRequestDto request) {
+        return notes.setReminder(userId, id, request.reminderAt());
+    }
+
+    @DeleteMapping("/{id}/reminder")
+    public ResponseEntity<Void> clearReminder(@AuthenticationPrincipal Long userId,
+            @PathVariable Long id) {
+        notes.clearReminder(userId, id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")

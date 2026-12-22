@@ -9,7 +9,9 @@ import com.fundoonotes.exception.InvalidNoteStateException;
 import com.fundoonotes.repository.NoteRepository;
 import com.fundoonotes.repository.UserRepository;
 import com.fundoonotes.service.NoteService;
+import java.time.Instant;
 import java.util.List;
+import com.fundoonotes.dto.response.NoteReminderResponseDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,10 +69,42 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     @Transactional
+    public NoteReminderResponseDto setReminder(Long userId, Long noteId, Instant reminderAt) {
+        Note note = findOwnedNote(userId, noteId);
+        ensureNotTrashed(note);
+        if (reminderAt == null || !reminderAt.isAfter(Instant.now())) {
+            throw new InvalidNoteStateException("Reminder must be scheduled in the future");
+        }
+        note.setReminderAt(reminderAt);
+        return toReminderResponse(notes.saveAndFlush(note));
+    }
+
+    @Override
+    @Transactional
+    public void clearReminder(Long userId, Long noteId) {
+        Note note = findOwnedNote(userId, noteId);
+        note.setReminderAt(null);
+        notes.saveAndFlush(note);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NoteReminderResponseDto> upcomingReminders(Long userId) {
+        return notes.findByUserIdAndTrashedFalseAndReminderAtAfterOrderByReminderAtAsc(
+                userId, Instant.now()).stream().map(this::toReminderResponse).toList();
+    }
+
+    private NoteReminderResponseDto toReminderResponse(Note note) {
+        return new NoteReminderResponseDto(note.getId(), note.getTitle(), note.getReminderAt());
+    }
+
+    @Override
+    @Transactional
     public void delete(Long userId, Long noteId) {
         Note note = findOwnedNote(userId, noteId);
         note.setTrashed(true);
         note.setPinned(false);
+        note.setReminderAt(null);
         notes.saveAndFlush(note);
     }
 

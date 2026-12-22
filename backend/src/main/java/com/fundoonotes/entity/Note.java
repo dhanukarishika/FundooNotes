@@ -16,6 +16,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.HashSet;
 import java.util.Set;
@@ -55,6 +56,10 @@ public class Note {
 
     @Column(nullable = false)
     private boolean trashed = false;
+
+    // UTC instant for a future reminder; notification dispatch is a later use case.
+    @Column(name = "reminder_at")
+    private Instant reminderAt;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
