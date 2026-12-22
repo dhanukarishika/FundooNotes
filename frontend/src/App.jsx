@@ -6,6 +6,8 @@ import HomePage from './pages/HomePage.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import ComingSoonPage from './pages/ComingSoonPage.jsx'
 import NotesDashboard from './pages/NotesDashboard.jsx'
+import OrganizationPage from './pages/OrganizationPage.jsx'
+import LabelsPage from './pages/LabelsPage.jsx'
 
 export default function App() {
   return (
@@ -17,9 +19,10 @@ export default function App() {
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route element={<RequireAuth />}>
             <Route path="notes" element={<NotesDashboard />} />
-            {['reminders', 'labels', 'archive', 'trash'].map(path =>
-              <Route key={path} path={path} element={<ComingSoonPage />} />
-            )}
+            <Route path="reminders" element={<OrganizationPage />} />
+            <Route path="archive" element={<OrganizationPage />} />
+            <Route path="trash" element={<OrganizationPage />} />
+            <Route path="labels" element={<LabelsPage />} />
           </Route>
           <Route path="*" element={<ComingSoonPage />} />
         </Route>
