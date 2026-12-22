@@ -146,6 +146,8 @@ public class NoteServiceImpl implements NoteService {
         Note note = findOwnedNote(userId, noteId);
         note.setTrashed(true);
         note.setPinned(false);
+        // A trashed note must not retain a scheduled notification.
+        note.setReminderAt(null);
         return toResponse(notes.saveAndFlush(note));
     }
 
