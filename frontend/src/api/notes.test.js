@@ -59,6 +59,6 @@ describe('notes API', () => {
   })
 
   it('rejects non-string searches', async () => {
-    await expect(searchNotes(null)).rejects.toThrow('must be text')
+    expect(() => searchNotes(null)).toThrow('must be text')
   })
 })
