@@ -3,6 +3,11 @@ spring:
     name: fundoo-notes-backend
   profiles:
     default: local
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: embedded
   # Artemis connection factory is configured but no listener is started
   # unless FUNDOO_JMS_ENABLED=true and a broker is available.
   data:
