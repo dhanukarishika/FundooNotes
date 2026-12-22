@@ -5,14 +5,14 @@ import com.fundoonotes.dto.response.LoginResponseDto;
 import com.fundoonotes.repository.UserRepository;
 import com.fundoonotes.security.JwtService;
 import java.util.Locale;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@ConditionalOnBean(JwtService.class)
+@ConditionalOnProperty(name = "fundoo.jwt.enabled", havingValue = "true")
 public class AuthenticationService {
 
     private final UserRepository userRepository;

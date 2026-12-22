@@ -1,4 +1,5 @@
-# In-memory local development only; data resets when the application restarts.
+# Local learning profile: H2 persistence allows health checks and user endpoints
+# to start without requiring a MySQL server. Records are ephemeral.
 spring:
   datasource:
     url: jdbc:h2:mem:fundoo_local;DB_CLOSE_DELAY=-1
@@ -8,5 +9,5 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
-    open-in-view: false
     show-sql: false
+    open-in-view: false

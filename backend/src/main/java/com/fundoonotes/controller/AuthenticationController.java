@@ -6,7 +6,7 @@ import com.fundoonotes.dto.response.UserResponseDto;
 import com.fundoonotes.repository.UserRepository;
 import com.fundoonotes.service.AuthenticationService;
 import jakarta.validation.Valid;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +19,7 @@ import org.springframework.http.HttpStatus;
 
 @RestController
 @RequestMapping("/api/auth")
-@ConditionalOnBean(AuthenticationService.class)
+@ConditionalOnProperty(name = "fundoo.jwt.enabled", havingValue = "true")
 public class AuthenticationController {
     private final AuthenticationService service;
     private final UserRepository users;
