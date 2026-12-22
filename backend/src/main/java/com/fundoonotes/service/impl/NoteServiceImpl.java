@@ -120,6 +120,7 @@ public class NoteServiceImpl implements NoteService {
         note.setPinned(false);
         note.setReminderAt(null);
         notes.saveAndFlush(note);
+        cache.evict(userId, noteId);
     }
 
     @Override
@@ -142,7 +143,9 @@ public class NoteServiceImpl implements NoteService {
             note.setArchived(false);
         }
         note.setPinned(pinned);
-        return toResponse(notes.saveAndFlush(note));
+        Note saved = notes.saveAndFlush(note);
+        cache.evict(userId, noteId);
+        return toResponse(saved);
     }
 
     @Override
@@ -152,7 +155,9 @@ public class NoteServiceImpl implements NoteService {
         ensureNotTrashed(note);
         note.setArchived(archived);
         if (archived) note.setPinned(false);
-        return toResponse(notes.saveAndFlush(note));
+        Note saved = notes.saveAndFlush(note);
+        cache.evict(userId, noteId);
+        return toResponse(saved);
     }
 
     @Override
@@ -163,7 +168,9 @@ public class NoteServiceImpl implements NoteService {
         note.setPinned(false);
         // A trashed note must not retain a scheduled notification.
         note.setReminderAt(null);
-        return toResponse(notes.saveAndFlush(note));
+        Note saved = notes.saveAndFlush(note);
+        cache.evict(userId, noteId);
+        return toResponse(saved);
     }
 
     @Override
@@ -174,7 +181,9 @@ public class NoteServiceImpl implements NoteService {
             throw new InvalidNoteStateException("Only trashed notes can be restored");
         }
         note.setTrashed(false);
-        return toResponse(notes.saveAndFlush(note));
+        Note saved = notes.saveAndFlush(note);
+        cache.evict(userId, noteId);
+        return toResponse(saved);
     }
 
     @Override
