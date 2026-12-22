@@ -5,6 +5,11 @@ spring:
     default: local
   # Artemis connection factory is configured but no listener is started
   # unless FUNDOO_JMS_ENABLED=true and a broker is available.
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
   artemis:
     mode: native
     broker-url: ${ARTEMIS_BROKER_URL:tcp://localhost:61616}
@@ -18,6 +23,11 @@ server:
 # Example environment variables: FUNDOO_JWT_ENABLED=true,
 # FUNDOO_JWT_SECRET_BASE64=<base64 encoding of 32+ random bytes>.
 fundoo:
+  rabbitmq:
+    enabled: ${FUNDOO_RABBITMQ_ENABLED:false}
+    exchange: ${FUNDOO_RABBITMQ_EXCHANGE:fundoo.reminder.exchange}
+    queue: ${FUNDOO_RABBITMQ_QUEUE:fundoo.reminder.queue}
+    routing-key: ${FUNDOO_RABBITMQ_ROUTING_KEY:reminder.notify}
   jms:
     enabled: ${FUNDOO_JMS_ENABLED:false}
     reminders-queue: ${FUNDOO_JMS_REMINDERS_QUEUE:fundoo.reminder.notifications}
