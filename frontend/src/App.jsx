@@ -5,6 +5,7 @@ import { AuthProvider } from './auth/AuthContext.jsx'
 import HomePage from './pages/HomePage.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import ComingSoonPage from './pages/ComingSoonPage.jsx'
+import NotesDashboard from './pages/NotesDashboard.jsx'
 
 export default function App() {
   return (
@@ -15,7 +16,8 @@ export default function App() {
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route element={<RequireAuth />}>
-            {['notes', 'reminders', 'labels', 'archive', 'trash'].map(path =>
+            <Route path="notes" element={<NotesDashboard />} />
+            {['reminders', 'labels', 'archive', 'trash'].map(path =>
               <Route key={path} path={path} element={<ComingSoonPage />} />
             )}
           </Route>

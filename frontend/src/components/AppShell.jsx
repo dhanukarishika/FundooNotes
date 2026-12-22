@@ -1,5 +1,5 @@
 import { NavLink, Link, Outlet } from 'react-router-dom'
-import { Archive, Bell, Lightbulb, LogOut, Search, Tags, Trash2, UserRound } from 'lucide-react'
+import { Archive, Bell, Lightbulb, LogOut, Tags, Trash2, UserRound } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext.jsx'
 
 const links = [
@@ -19,10 +19,8 @@ export default function AppShell() {
           <span className="brand-icon"><Lightbulb size={22} strokeWidth={2.2} /></span>
           <span>fundoo<span className="brand-strong">notes</span></span>
         </Link>
-        <div className="search-shell" aria-label="Search coming soon">
-          <Search size={18} />
-          <span>Search your notes</span>
-          <kbd>Coming soon</kbd>
+        <div className="search-shell" aria-label="Search is available in Notes">
+          <span>Find your thoughts in Notes</span>
         </div>
         <div className="auth-topbar">
           {user ? <><span className="signed-user"><UserRound size={16} />{user.firstName}</span>
