@@ -2,6 +2,7 @@ package com.fundoonotes.controller;
 
 import com.fundoonotes.entity.User;
 import com.fundoonotes.repository.UserRepository;
+import com.fundoonotes.repository.LabelRepository;
 import com.fundoonotes.repository.NoteRepository;
 import com.fundoonotes.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +32,7 @@ class AuthenticationControllerIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
+    @Autowired LabelRepository labels;
     @Autowired NoteRepository notes;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired JwtService jwtService;
@@ -42,6 +44,7 @@ class AuthenticationControllerIntegrationTest {
         // Notes refer to users by foreign key: clear child rows first.
         // Other integration tests share the same in-memory database.
         notes.deleteAll();
+        labels.deleteAll();
         users.deleteAll();
         User user = new User();
         user.setFirstName("Rishika");

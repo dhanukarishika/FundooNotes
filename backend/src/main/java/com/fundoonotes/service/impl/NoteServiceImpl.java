@@ -48,6 +48,15 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<NoteResponseDto> search(Long userId, String query) {
+        String term = query.trim();
+        if (term.isBlank()) return getAll(userId);
+        return notes.searchOwnedNotes(userId, term).stream()
+                .map(this::toResponse).toList();
+    }
+
+    @Override
     @Transactional
     public NoteResponseDto update(Long userId, Long noteId, NoteRequestDto request) {
         Note note = findOwnedNote(userId, noteId);

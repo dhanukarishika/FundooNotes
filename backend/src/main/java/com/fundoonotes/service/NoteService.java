@@ -9,6 +9,7 @@ public interface NoteService {
     NoteResponseDto getById(Long userId, Long noteId);
     List<NoteResponseDto> getAll(Long userId);
     NoteResponseDto update(Long userId, Long noteId, NoteRequestDto request);
+    List<NoteResponseDto> search(Long userId, String query);
     void delete(Long userId, Long noteId);
     void deletePermanently(Long userId, Long noteId);
     NoteResponseDto pin(Long userId, Long noteId, boolean pinned);

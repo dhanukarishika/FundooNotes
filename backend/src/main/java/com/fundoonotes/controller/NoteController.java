@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -41,6 +42,12 @@ public class NoteController {
     @GetMapping
     public List<NoteResponseDto> all(@AuthenticationPrincipal Long userId) {
         return notes.getAll(userId);
+    }
+
+    @GetMapping("/search")
+    public List<NoteResponseDto> search(@AuthenticationPrincipal Long userId,
+            @RequestParam(name = "q") String query) {
+        return notes.search(userId, query);
     }
 
     @GetMapping("/{id}")

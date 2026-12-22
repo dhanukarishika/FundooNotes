@@ -4,6 +4,7 @@ import com.fundoonotes.entity.Note;
 import com.fundoonotes.entity.User;
 import com.fundoonotes.repository.NoteRepository;
 import com.fundoonotes.repository.UserRepository;
+import com.fundoonotes.repository.LabelRepository;
 import com.fundoonotes.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class NoteActionsIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
+    @Autowired LabelRepository labels;
     @Autowired NoteRepository notes;
     @Autowired JwtService jwt;
     private Long ownerId;
@@ -39,6 +41,7 @@ class NoteActionsIntegrationTest {
     @BeforeEach
     void setup() {
         notes.deleteAll();
+        labels.deleteAll();
         users.deleteAll();
         User owner = createUser("owner-actions@example.com");
         User other = createUser("other-actions@example.com");
