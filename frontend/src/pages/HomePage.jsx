@@ -8,8 +8,8 @@ export default function HomePage() {
       <h1>Make room for<br /><span>what matters.</span></h1>
       <p className="lead">Capture ideas, organize plans, and find a little clarity in the everyday.</p>
       <div className="home-actions">
-        <Link className="primary-button" to="/notes">Explore workspace <ArrowRight size={18} /></Link>
-        <span className="release-note">Frontend foundation · UC22</span>
+        <Link className="primary-button" to="/register">Start taking notes <ArrowRight size={18} /></Link>
+        <span className="release-note">Secure sign-in available · UC23</span>
       </div>
       <section className="feature-grid" aria-label="Upcoming features">
         <article className="feature-card yellow">
@@ -31,7 +31,7 @@ export default function HomePage() {
           <span className="feature-no">03 / PROTECT</span>
           <h2>Your space. Your notes.</h2>
           <p>Personal access with secure sign-in and account management.</p>
-          <span className="feature-foot">Authentication screens coming in UC23 <ArrowRight size={16} /></span>
+          <span className="feature-foot">Create an account to get started <ArrowRight size={16} /></span>
         </article>
       </section>
     </div>

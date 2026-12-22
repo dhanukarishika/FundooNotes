@@ -1,5 +1,6 @@
 import { NavLink, Link, Outlet } from 'react-router-dom'
-import { Archive, Bell, Lightbulb, Menu, Plus, Search, Tags, Trash2 } from 'lucide-react'
+import { Archive, Bell, Lightbulb, LogOut, Search, Tags, Trash2, UserRound } from 'lucide-react'
+import { useAuth } from '../auth/AuthContext.jsx'
 
 const links = [
   { to: '/notes', label: 'Notes', Icon: Lightbulb },
@@ -10,6 +11,7 @@ const links = [
 ]
 
 export default function AppShell() {
+  const { user, logout } = useAuth()
   return (
     <div className="shell">
       <header className="topbar">
@@ -22,7 +24,12 @@ export default function AppShell() {
           <span>Search your notes</span>
           <kbd>Coming soon</kbd>
         </div>
-        <span className="topbar-caption">Your ideas, in one place.</span>
+        <div className="auth-topbar">
+          {user ? <><span className="signed-user"><UserRound size={16} />{user.firstName}</span>
+            <button onClick={logout} className="topbar-action"><LogOut size={16} /> Sign out</button></>
+            : <><Link to="/login" className="topbar-action">Sign in</Link>
+              <Link to="/register" className="topbar-register">Get started</Link></>}
+        </div>
       </header>
       <div className="app-layout">
         <aside className="sidebar" aria-label="Main navigation">
