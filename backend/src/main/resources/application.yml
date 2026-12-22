@@ -3,6 +3,13 @@ spring:
     name: fundoo-notes-backend
   profiles:
     default: local
+  # Artemis connection factory is configured but no listener is started
+  # unless FUNDOO_JMS_ENABLED=true and a broker is available.
+  artemis:
+    mode: native
+    broker-url: ${ARTEMIS_BROKER_URL:tcp://localhost:61616}
+    user: ${ARTEMIS_USER:guest}
+    password: ${ARTEMIS_PASSWORD:guest}
 
 server:
   port: ${SERVER_PORT:8080}
@@ -11,6 +18,9 @@ server:
 # Example environment variables: FUNDOO_JWT_ENABLED=true,
 # FUNDOO_JWT_SECRET_BASE64=<base64 encoding of 32+ random bytes>.
 fundoo:
+  jms:
+    enabled: ${FUNDOO_JMS_ENABLED:false}
+    reminders-queue: ${FUNDOO_JMS_REMINDERS_QUEUE:fundoo.reminder.notifications}
   jwt:
     enabled: ${FUNDOO_JWT_ENABLED:false}
     secret-base64: ${FUNDOO_JWT_SECRET_BASE64:}
