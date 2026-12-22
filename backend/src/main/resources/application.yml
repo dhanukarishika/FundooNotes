@@ -38,6 +38,9 @@ server:
 # Example environment variables: FUNDOO_JWT_ENABLED=true,
 # FUNDOO_JWT_SECRET_BASE64=<base64 encoding of 32+ random bytes>.
 fundoo:
+  cloud:
+    # An external dependency can be configured later; no network call by default.
+    status-url: ${FUNDOO_CLOUD_STATUS_URL:}
   redis:
     enabled: ${FUNDOO_REDIS_ENABLED:false}
     note-ttl: ${FUNDOO_REDIS_NOTE_TTL:PT10M}
