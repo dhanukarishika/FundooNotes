@@ -16,7 +16,16 @@ fundoo:
     secret-base64: ${FUNDOO_JWT_SECRET_BASE64:}
     expiration-ms: ${FUNDOO_JWT_EXPIRATION_MS:86400000}
 
+springdoc:
+  api-docs:
+    enabled: ${FUNDOO_OPENAPI_ENABLED:true}
+  swagger-ui:
+    enabled: ${FUNDOO_OPENAPI_ENABLED:true}
+    path: /swagger-ui.html
+
 logging:
+  pattern:
+    level: "%5p [requestId=%X{requestId:-}]"
   level:
     root: INFO
     com.fundoonotes: INFO

@@ -35,6 +35,9 @@ public class SecurityConfig {
             .formLogin(form -> form.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/api/system/health").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                    "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html",
+                    "/swagger-ui/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/users/register").permitAll()
                 .anyRequest().authenticated())
             .exceptionHandling(errors -> errors
