@@ -3,6 +3,10 @@ spring:
     name: fundoo-notes-backend
   profiles:
     default: local
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   batch:
     job:
       enabled: false
