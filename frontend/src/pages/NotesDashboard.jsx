@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, FileText, Loader2, Pencil, Plus, Search, StickyNote, Trash2, X } from 'lucide-react'
+import { Archive, Bell, Check, FileText, Loader2, Pencil, Pin, Plus, Search, StickyNote, Trash2, X } from 'lucide-react'
+import { archiveNote, pinNote, setReminder } from '../api/organization.js'
 import { createNote, listNotes, moveNoteToTrash, searchNotes, updateNote } from '../api/notes.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 
@@ -86,6 +87,30 @@ export default function NotesDashboard() {
     }
   }
 
+  async function changeState(note, operation, label) {
+    setError('')
+    setNotice('')
+    try {
+      await operation()
+      setNotice(label)
+      await load(query)
+    } catch (failure) {
+      setError(failure.message || 'Could not update note.')
+    }
+  }
+
+  function scheduleReminder(note) {
+    // datetime-local represents the device's timezone. toISOString converts to UTC.
+    const input = window.prompt('Reminder date and time (YYYY-MM-DDTHH:mm)', '')
+    if (input === null) return
+    const when = new Date(input)
+    if (!input.trim() || !Number.isFinite(when.getTime()) || when <= new Date()) {
+      setError('Enter a valid future date and time such as 2027-01-05T14:30.')
+      return
+    }
+    changeState(note, () => setReminder(note.id, when.toISOString()), 'Reminder scheduled.')
+  }
+
   function submitSearch(event) {
     event.preventDefault()
     setNotice('')
@@ -163,11 +188,20 @@ export default function NotesDashboard() {
               <div className="note-tile-top">
                 <span className="note-tile-icon"><FileText size={18}/></span>
                 <div className="note-tile-actions">
+                  <button className="icon-action" aria-label={`${note.pinned ? 'Unpin' : 'Pin'} ${note.title}`}
+                    title={note.pinned ? 'Unpin note' : 'Pin note'}
+                    onClick={() => changeState(note, () => pinNote(note.id, !note.pinned),
+                      note.pinned ? 'Note unpinned.' : 'Note pinned.')}><Pin size={17}/></button>
+                  <button className="icon-action" aria-label={`Archive ${note.title}`}
+                    title="Archive note"
+                    onClick={() => changeState(note, () => archiveNote(note.id), 'Note archived.')}><Archive size={17}/></button>
+                  <button className="icon-action" aria-label={`Remind me about ${note.title}`}
+                    title="Set reminder" onClick={() => scheduleReminder(note)}><Bell size={17}/></button>
                   <button className="icon-action" aria-label={`Edit ${note.title}`} onClick={() => startEdit(note)}><Pencil size={17}/></button>
                   <button className="icon-action danger-action" aria-label={`Move ${note.title} to trash`} onClick={() => trash(note)}><Trash2 size={17}/></button>
                 </div>
               </div>
-              <h2>{note.title}</h2>
+              <h2>{note.pinned ? '📌 ' : ''}{note.title}</h2>
               <p className="note-content">{note.description || 'No description'}</p>
               <div className="note-tile-foot">
                 {note.updatedAt ? new Date(note.updatedAt + (note.updatedAt.endsWith('Z') ? '' : 'Z'))
