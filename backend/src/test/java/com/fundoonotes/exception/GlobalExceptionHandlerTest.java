@@ -9,6 +9,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.Valid;
+import com.fundoonotes.dto.request.LoginRequestDto;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -29,8 +33,9 @@ class GlobalExceptionHandlerTest {
     @Autowired private MockMvc mvc;
 
     @Test
+    @WithMockUser
     void invalidDtoReturnsFieldErrors() throws Exception {
-        mvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/private/validate").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"invalid\",\"password\":\"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Validation failed"))
@@ -38,8 +43,9 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    @WithMockUser
     void malformedJsonReturnsBadRequest() throws Exception {
-        mvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/private/validate").contentType(MediaType.APPLICATION_JSON)
                 .content("{not-json"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Malformed request body"));
@@ -85,6 +91,9 @@ class GlobalExceptionHandlerTest {
     @RestController
     @RequestMapping("/api/private")
     static class ErrorEndpoints {
+        @PostMapping("/validate")
+        void validate(@Valid @RequestBody LoginRequestDto input) { }
+
         @GetMapping("/not-found")
         void missing() { throw new ResourceNotFoundException("Requested note was not found"); }
 
