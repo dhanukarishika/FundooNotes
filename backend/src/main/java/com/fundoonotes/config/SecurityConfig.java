@@ -1,13 +1,19 @@
 package com.fundoonotes.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fundoonotes.dto.response.ErrorResponseDto;
 import com.fundoonotes.repository.UserRepository;
 import com.fundoonotes.security.JwtAuthenticationFilter;
 import com.fundoonotes.security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.Map;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -19,12 +25,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            ObjectProvider<JwtService> jwtProvider,
-            UserRepository userRepository) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+            ObjectProvider<JwtService> jwtProvider, UserRepository userRepository,
+            ObjectMapper mapper) throws Exception {
         http
-            .csrf(csrf -> csrf.disable()) // Stateless Bearer-token API, not cookie auth
+            .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .httpBasic(basic -> basic.disable())
             .formLogin(form -> form.disable())
@@ -34,14 +39,23 @@ public class SecurityConfig {
                 .anyRequest().authenticated())
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((request, response, ex) ->
-                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+                        writeError(response, mapper, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required"))
                 .accessDeniedHandler((request, response, ex) ->
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN)));
+                        writeError(response, mapper, HttpServletResponse.SC_FORBIDDEN, "Access denied")));
         JwtService jwtService = jwtProvider.getIfAvailable();
         if (jwtService != null) {
             http.addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository),
                     UsernamePasswordAuthenticationFilter.class);
         }
         return http.build();
+    }
+
+    private static void writeError(HttpServletResponse response, ObjectMapper mapper,
+            int status, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding("UTF-8");
+        mapper.writeValue(response.getWriter(),
+                new ErrorResponseDto(message, status, LocalDateTime.now(), Map.of()));
     }
 }
