@@ -1,5 +1,6 @@
 package com.fundoonotes.service.impl;
 
+import com.fundoonotes.cache.NoteCacheStore;
 import com.fundoonotes.dto.request.NoteRequestDto;
 import com.fundoonotes.dto.response.NoteResponseDto;
 import com.fundoonotes.entity.Note;
@@ -19,10 +20,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class NoteServiceImpl implements NoteService {
     private final NoteRepository notes;
     private final UserRepository users;
+    private final NoteCacheStore cache;
 
-    public NoteServiceImpl(NoteRepository notes, UserRepository users) {
+    public NoteServiceImpl(NoteRepository notes, UserRepository users, NoteCacheStore cache) {
         this.notes = notes;
         this.users = users;
+        this.cache = cache;
     }
 
     @Override
@@ -34,13 +37,19 @@ public class NoteServiceImpl implements NoteService {
         note.setUser(owner);
         note.setTitle(request.title().trim());
         note.setDescription(request.description());
-        return toResponse(notes.saveAndFlush(note));
+        Note saved = notes.saveAndFlush(note);
+        cache.evict(userId, saved.getId());
+        return toResponse(saved);
     }
 
     @Override
     @Transactional(readOnly = true)
     public NoteResponseDto getById(Long userId, Long noteId) {
-        return toResponse(findOwnedNote(userId, noteId));
+        return cache.get(userId, noteId).orElseGet(() -> {
+            NoteResponseDto response = toResponse(findOwnedNote(userId, noteId));
+            cache.put(userId, response);
+            return response;
+        });
     }
 
     @Override
@@ -64,7 +73,9 @@ public class NoteServiceImpl implements NoteService {
         Note note = findOwnedNote(userId, noteId);
         note.setTitle(request.title().trim());
         note.setDescription(request.description());
-        return toResponse(notes.saveAndFlush(note));
+        Note saved = notes.saveAndFlush(note);
+        cache.evict(userId, noteId);
+        return toResponse(saved);
     }
 
     @Override
@@ -76,7 +87,9 @@ public class NoteServiceImpl implements NoteService {
             throw new InvalidNoteStateException("Reminder must be scheduled in the future");
         }
         note.setReminderAt(reminderAt);
-        return toReminderResponse(notes.saveAndFlush(note));
+        Note saved = notes.saveAndFlush(note);
+        cache.evict(userId, noteId);
+        return toReminderResponse(saved);
     }
 
     @Override
@@ -85,6 +98,7 @@ public class NoteServiceImpl implements NoteService {
         Note note = findOwnedNote(userId, noteId);
         note.setReminderAt(null);
         notes.saveAndFlush(note);
+        cache.evict(userId, noteId);
     }
 
     @Override
@@ -116,6 +130,7 @@ public class NoteServiceImpl implements NoteService {
             throw new InvalidNoteStateException("Move note to trash before permanent deletion");
         }
         notes.delete(note);
+        cache.evict(userId, noteId);
     }
 
     @Override
